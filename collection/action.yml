@@ -33,12 +33,41 @@ runs:
   using: "composite"
   steps:
     - shell: bash
+      env:
+        MANIFEST: ${{ inputs.manifest }}
+        COVER_PAGE: ${{ inputs.cover-page }}
+        OUTPUT_DIR: ${{ inputs.output-dir }}
+        FORMATS: ${{ inputs.formats }}
+        AGREE_TO_TERMS: ${{ inputs.agree-to-terms }}
+        INSTALL_FONTS: ${{ inputs.install-fonts }}
+        CONTINUE_WITHOUT_FONTS: ${{ inputs.continue-without-fonts }}
+        NO_PROGRESS: ${{ inputs.no-progress }}
+        USE_BUNDLER: ${{ inputs.use-bundler }}
       run: |
-        ${{ inputs.use-bundler && 'bundle exec' || '' }}                                  \
-            metanorma collection ${{ inputs.manifest }} -w ${{ inputs.output-dir }}       \
-            ${{ inputs.formats && format('-x {0}', inputs.formats) || '' }}               \
-            -c ${{ inputs.cover-page }}                                                   \
-            ${{ inputs.agree-to-terms && '--' || '--no-' }}agree-to-terms                 \
-            ${{ inputs.continue-without-fonts && '--' || '--no-' }}continue-without-fonts \
-            ${{ inputs.install-fonts && '--' || '--no-' }}install-fonts                   \
-            ${{ inputs.no-progress == 'true' && '--no-' || '' }}progress
+        args=(collection "$MANIFEST" -w "$OUTPUT_DIR" -c "$COVER_PAGE")
+        if [ -n "$FORMATS" ]; then
+          args+=(-x "$FORMATS")
+        fi
+        if [ "$AGREE_TO_TERMS" = "true" ]; then
+          args+=(--agree-to-terms)
+        else
+          args+=(--no-agree-to-terms)
+        fi
+        if [ "$CONTINUE_WITHOUT_FONTS" = "true" ]; then
+          args+=(--continue-without-fonts)
+        else
+          args+=(--no-continue-without-fonts)
+        fi
+        if [ "$INSTALL_FONTS" = "true" ]; then
+          args+=(--install-fonts)
+        else
+          args+=(--no-install-fonts)
+        fi
+        if [ "$NO_PROGRESS" = "true" ]; then
+          args+=(--no-progress)
+        fi
+        if [ "$USE_BUNDLER" = "true" ]; then
+          bundle exec metanorma "${args[@]}"
+        else
+          metanorma "${args[@]}"
+        fi
