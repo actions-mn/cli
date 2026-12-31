@@ -1,5 +1,5 @@
 name: metanorma-new
-description: composite action which help to run metanorma site generate
+description: composite action which help to run metanorma new
 inputs:
   type:
     description: Document type
@@ -30,25 +30,44 @@ runs:
   using: "composite"
   steps:
     - shell: bash
+      env:
+        TYPE: ${{ inputs.type }}
+        DOCTYPE: ${{ inputs.doctype }}
+        OUTPUT_PATH: ${{ inputs.output-path }}
+        OVERWRITE: ${{ inputs.overwrite }}
+        NO_PROGRESS: ${{ inputs.no-progress }}
+        TEMPLATE: ${{ inputs.template }}
+        USE_BUNDLER: ${{ inputs.use-bundler }}
       run: |
-        ${{ inputs.use-bundler && 'bundle exec' || '' }}                 \
-            metanorma new ${{ inputs.output-path }}                      \
-            -t ${{ inputs.type }}                                        \
-            -d ${{ inputs.doctype }}                                     \
-            ${{ inputs.overwrite && '--' || '--no-' }}overwrite          \
-            ${{ inputs.no-progress == 'true' && '--no-' || '' }}progress \
-            ${{ inputs.template && format('-l {0}', inputs.template) || '' }}
+        args=(new "$OUTPUT_PATH" -t "$TYPE" -d "$DOCTYPE")
+        if [ "$OVERWRITE" = "true" ]; then
+          args+=(--overwrite)
+        else
+          args+=(--no-overwrite)
+        fi
+        if [ "$NO_PROGRESS" = "true" ]; then
+          args+=(--no-progress)
+        fi
+        if [ -n "$TEMPLATE" ]; then
+          args+=(-l "$TEMPLATE")
+        fi
+        if [ "$USE_BUNDLER" = "true" ]; then
+          bundle exec metanorma "${args[@]}"
+        else
+          metanorma "${args[@]}"
+        fi
 
     - shell: bash
+      env:
+        OUTPUT_PATH: ${{ inputs.output-path }}
+        ENSURE_MANIFEST: ${{ inputs.ensure-manifest }}
       run: |
-        if [ ! -f ${{ inputs.output-path }}/metanorma.yml -a "${{ inputs.output-path }}" = "true" ]; then
-          cat << 'EOF' > ${{ inputs.output-path }}/metanorma.yml
+        if [ "$ENSURE_MANIFEST" = "true" ] && [ ! -f "$OUTPUT_PATH/metanorma.yml" ]; then
+          cat << 'EOF' > "$OUTPUT_PATH/metanorma.yml"
         metanorma:
           source:
             files:
               - document.adoc
         EOF
-          echo "${{ inputs.output-path }}/metanorma.yml generated."
+          echo "$OUTPUT_PATH/metanorma.yml generated."
         fi
-        
-

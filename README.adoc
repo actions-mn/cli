@@ -4,3 +4,4 @@ Collection of internal actions for `metanorma-cli`
 
 * link:./collection/action.yml[collection]
 * link:./new/action.yml[new]
+* link:./site-gen/action.yml[site-gen] (deprecated wrapper; use https://github.com/actions-mn/site-gen[actions-mn/site-gen@v1] directly)

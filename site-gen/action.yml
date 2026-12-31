@@ -1,0 +1,84 @@
+name: 'metanorma-site-generate'
+description: 'Deprecated wrapper for actions-mn/site-gen (use actions-mn/site-gen@v1 directly)'
+author: 'actions-mn'
+branding:
+  icon: 'file-text'
+  color: 'blue'
+
+inputs:
+  source-path:
+    description: 'Source path containing the configuration (manifest) file and documents'
+    required: false
+    default: '.'
+  output-dir:
+    description: 'Output directory for the generated site'
+    required: false
+    default: '_site'
+  config-file:
+    description: 'Metanorma configuration (manifest) file name'
+    required: false
+    default: 'metanorma.yml'
+  agree-to-terms:
+    description: 'Agree to all third-party licensing terms (WARNING: ensure you understand what you are agreeing to!)'
+    required: false
+    default: 'false'
+  install-fonts:
+    description: 'Install missing fonts automatically'
+    required: false
+    default: 'true'
+  continue-without-fonts:
+    description: 'Continue processing even when fonts are missing'
+    required: false
+    default: 'true'
+  strict:
+    description: 'Run metanorma in strict mode (fail on warnings)'
+    required: false
+    default: 'false'
+  progress:
+    description: 'Display progress-related logs during processing'
+    required: false
+    default: 'false'
+  use-bundler:
+    description: 'Use bundler to execute metanorma (required if installed via bundle)'
+    required: false
+    default: 'false'
+  timestamps:
+    description: 'Add timestamps to log output'
+    required: false
+    default: 'false'
+  changed-since:
+    description: |
+      Git ref (commit SHA, tag, or branch) to rebuild only documents changed
+      since that ref (requires metanorma-cli >= 1.19.6; older versions rebuild
+      all documents)
+    required: false
+    default: ''
+
+outputs:
+  site-path:
+    description: 'Path to the generated site directory'
+    value: ${{ steps.site-gen.outputs.site-path }}
+  config-used:
+    description: 'Configuration file that was used'
+    value: ${{ steps.site-gen.outputs.config-used }}
+  metanorma-version:
+    description: 'Version of metanorma that was used'
+    value: ${{ steps.site-gen.outputs.metanorma-version }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: site-gen
+      uses: actions-mn/site-gen@v1
+      with:
+        source-path: ${{ inputs.source-path }}
+        output-dir: ${{ inputs.output-dir }}
+        config-file: ${{ inputs.config-file }}
+        agree-to-terms: ${{ inputs.agree-to-terms }}
+        install-fonts: ${{ inputs.install-fonts }}
+        continue-without-fonts: ${{ inputs.continue-without-fonts }}
+        strict: ${{ inputs.strict }}
+        progress: ${{ inputs.progress }}
+        use-bundler: ${{ inputs.use-bundler }}
+        timestamps: ${{ inputs.timestamps }}
+        changed-since: ${{ inputs.changed-since }}

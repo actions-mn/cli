@@ -20,13 +20,14 @@ jobs:
     steps:
     - uses: actions/checkout@v3
 
-    - uses: actions-mn/setup@main
+    - uses: actions-mn/setup@v1
 
     - uses: ./new/
       with:
         type: iso
         doctype: international-standard
         output-path: test
+        ensure-manifest: true
 
     - uses: ./new/
       with:
@@ -34,6 +35,25 @@ jobs:
         doctype: international-standard
         template: https://github.com/metanorma/mn-templates-iso
         output-path: test-git
+
+    - uses: ./new/
+      with:
+        type: iso
+        doctype: international-standard
+        output-path: test-flags
+        overwrite: false
+        no-progress: false
+        use-bundler: false
+        ensure-manifest: false
+
+    - name: Verify generated files
+      shell: bash
+      run: |
+        test -f test/document.adoc
+        test -f test/metanorma.yml
+        test -f test-git/document.adoc
+        test -f test-flags/document.adoc
+        test ! -f test-flags/metanorma.yml
 
     - uses: andstor/file-existence-action@v2
       with:
