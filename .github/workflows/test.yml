@@ -18,7 +18,7 @@ jobs:
       matrix:
         os: [ ubuntu-latest, windows-latest, macos-latest ]
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
 
     - uses: actions-mn/setup@v1
 
@@ -54,6 +54,6 @@ jobs:
         test -f test-git/document.adoc
         test -f test-flags/document.adoc
 
-    - uses: andstor/file-existence-action@v2
+    - uses: andstor/file-existence-action@v3
       with:
         files: test/document.adoc, test/metanorma.yml
